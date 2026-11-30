@@ -91,9 +91,9 @@ public class BreadCrumbBehavior : MonoBehaviour
     
     void OnTriggerEnter2D(Collider2D coll)
     {
-        if (coll.gameObject.CompareTag("Player") && collectable)
+        Debug.Log("Destroy gameobject");
+        if ((coll.gameObject.CompareTag("Player") || coll.gameObject.CompareTag("Pigeon")) && collectable)
         {
-            //Debug.Log("Destroy gameobject");
             coll.gameObject.GetComponent<PlayerController>().BreadCrumbAmount--;
             Destroy(gameObject);
         }

@@ -10,10 +10,14 @@ TagManager:
   - AnimalControl
   - Checkpoint
   - Grate
-  - Rat  - RisingWave
+  - Rat
+  - RisingWave
   - onTrigger
   - offTrigger
-  - Rat  - WaterHazard
+  - WaterHazard
+  - BreadCrumb
+  - Pigeon
+
   layers:
   - Default
   - TransparentFX

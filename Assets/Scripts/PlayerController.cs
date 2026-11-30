@@ -47,6 +47,15 @@ public class PlayerController : MonoBehaviour
     private InputAction Throw;
     public static PlayerController instance;
     public float range;
+    [SerializeField] GameObject RangeCircle;
+
+    // Pigeon stuff
+    private PigeonManager pigeon;
+    /*
+     Odin notes understanding the above. 
+    PigeonManager: The script name. 
+    pigeon: Name of variable in which storing data from PigeonManager. 
+     */
 
     public bool inputDisabled = false; 
 
@@ -73,9 +82,12 @@ public class PlayerController : MonoBehaviour
         Throw.performed += ctx => ThrowObject();
         ableToMove = true;
         aiming = false;
+
+        pigeon = GameObject.FindGameObjectWithTag("Pigeon").GetComponent<PigeonManager>();
         //walkSpeed = speed;
         animator = gameObject.GetComponent<Animator>();
         spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
+
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -125,8 +137,12 @@ public class PlayerController : MonoBehaviour
             BCGO.GetComponent<BreadCrumbBehavior>().target = Reticle;
             BCGO.GetComponent<BreadCrumbBehavior>().thrown = false;
 
+            Debug.Log("Spawned Breadcrumb: " + BCGO);
             BreadCrumbAmount++;
             BreadcrumbList.Add(BCGO);
+            pigeon.SpawnedBreadcrumb(BCGO);
+            // ^Tracking breadcrumb spawns to send to pigeon60.cs
+            // Using pigeon instead of Pigeon60 because it is the name of the variable we store data in.^
         }
     }
     public void addBreadCrumbs(int increase)
@@ -137,6 +153,7 @@ public class PlayerController : MonoBehaviour
             if (BreadCrumbAmount > BreadCrumbLimit)
                 BreadCrumbAmount -= (BreadCrumbAmount - BreadCrumbLimit);
         }
+
     }
     void ThrowObject()
     {
@@ -165,6 +182,7 @@ public class PlayerController : MonoBehaviour
     {
         animator.SetBool("Throwing", false);
     }
+
     private void FixedUpdate()
     {
         if (moveInput.x < -0.05)
@@ -272,6 +290,9 @@ public class PlayerController : MonoBehaviour
         moveInput = new Vector2(0, 0);
         mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Mouse.current.position.ReadValue().x, Mouse.current.position.ReadValue().y, Camera.main.nearClipPlane));
         Reticle.transform.position = mousePos;
+        RangeCircle.SetActive(true);
+        //range = (RangeCircle.transform.localScale.x/2);
+        RangeCircle.transform.localScale = new Vector3(range * 2, range * 2, range * 2);
         //speed = 0;
     }
     void EndAim()
@@ -281,6 +302,8 @@ public class PlayerController : MonoBehaviour
         aiming = false;
         Reticle.SetActive(false);
         gameObject.GetComponent<SwingController>().enabled = true;
+        RangeCircle.SetActive(false);
+        //
         //speed = walkSpeed;
         
     }
