@@ -8,11 +8,17 @@ TagManager:
   - Floor
   - PoisonObstacle
   - AnimalControl
+  - Checkpoint
+  - Grate
+  - Rat  - RisingWave
+  - onTrigger
+  - offTrigger
+  - Rat  - WaterHazard
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Ground
   - Water
   - UI
   - 

@@ -1,7 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+
+
+
+
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class PlayerController : MonoBehaviour
 {
@@ -9,6 +14,7 @@ public class PlayerController : MonoBehaviour
     //private float walkSpeed;
     [SerializeField] private float jumpHeight = 2f;
     [SerializeField] private float coyoteTime = 0.1f;
+    [SerializeField] private float jumpHoldReduction = 1.1f;// after letting go of jumping how fast to reduce the vertical speed. vertical velocity is divided by this value every frame.
     private int jumpCount = 0;
     private int jumpLimit = 2;
     private bool grounded;
@@ -17,20 +23,23 @@ public class PlayerController : MonoBehaviour
 
     private Rigidbody2D body;
     private Vector2 moveInput;
-    [SerializeField] private bool jumpRequested;
+    private bool jumpRequested;
     public bool ableToMove;
     //
     [SerializeField] private GameObject Reticle;
     private Vector3 mousePos;
-    public bool aiming;
+    private bool aiming;
     private InputAction Aim;
-    public bool facingRight;
+    private bool facingRight;
+    private bool doubleJumpActive;
 
     //private bool jumpRequested;
     [Header("Player Consumables")]
     [SerializeField] private GameObject BreadcrumbPrefab;
-    [SerializeField] private int BreadCrumbLimit;
-    public int BreadCrumbAmount;
+    [SerializeField] public int BreadCrumbLimit;
+    public int BreadCrumbAmount;//amount of breadcrumbs in game player should start with 0 and it increments when one is placed.
+                                //not intuitive at all but at this point i dont feel like changing it
+    private List<GameObject> BreadcrumbList = new List<GameObject>();
     //public GameObject[] breadCrumbArray;
     //This inputaction variable is because the "void OnPlant()" wasnt working, 
     //so I did it the way that works in my other project
@@ -38,6 +47,8 @@ public class PlayerController : MonoBehaviour
     private InputAction Throw;
     public static PlayerController instance;
     public float range;
+
+    public bool inputDisabled = false; 
 
     private Animator animator;
     private SpriteRenderer spriteRenderer;
@@ -85,17 +96,26 @@ public class PlayerController : MonoBehaviour
     {
         if (ableToMove)
         {
-
-
             if (context.performed)
             {
                 jumpRequested = true;
-
+                //doubleJumpActive = false;
+            }
+            else
+            {
+                jumpRequested = false;
+                    
+                doubleJumpActive = true;
             }
         }
     }
-    void Plant()
+    public void Plant()
     {
+        if (inputDisabled)
+        {
+            return;
+        }
+
         //Debug.Log("What");
         if (BreadCrumbAmount < BreadCrumbLimit)
         {
@@ -104,13 +124,26 @@ public class PlayerController : MonoBehaviour
             BCGO.GetComponent<BreadCrumbBehavior>().parent = gameObject;
             BCGO.GetComponent<BreadCrumbBehavior>().target = Reticle;
             BCGO.GetComponent<BreadCrumbBehavior>().thrown = false;
-            
-            BreadCrumbAmount++;
-        }
 
+            BreadCrumbAmount++;
+            BreadcrumbList.Add(BCGO);
+        }
+    }
+    public void addBreadCrumbs(int increase)
+    {
+        if (BreadCrumbAmount < BreadCrumbLimit)
+        {
+            BreadCrumbAmount += increase;
+            if (BreadCrumbAmount > BreadCrumbLimit)
+                BreadCrumbAmount -= (BreadCrumbAmount - BreadCrumbLimit);
+        }
     }
     void ThrowObject()
     {
+        if (inputDisabled)
+        {
+            return;
+        }
         if (aiming && (BreadCrumbAmount < BreadCrumbLimit))
         {
             animator.SetBool("Throwing", true);
@@ -125,6 +158,7 @@ public class PlayerController : MonoBehaviour
             //BCGO.GetComponent<Rigidbody2D>().AddForce(Vector2.one * 250);
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownRight = true;
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownLeft = true;
+            BreadcrumbList.Add(BCGO);
         }
     }
     public void FinishThrowing()
@@ -159,6 +193,10 @@ public class PlayerController : MonoBehaviour
             animator.SetBool("Walking", false);
         }
 
+        if(inputDisabled)
+        {
+            return;
+        }
         if (grounded)
         {
             coyoteTimeCounter = coyoteTime;
@@ -170,18 +208,32 @@ public class PlayerController : MonoBehaviour
 
         if (ableToMove)
         {
-            body.linearVelocity = new Vector2(moveInput.x * speed, body.linearVelocity.y);
+                body.linearVelocity = new Vector2(moveInput.x * speed, body.linearVelocity.y);
 
             bool canGroundJump = jumpCount == 0 && (grounded || coyoteTimeCounter > 0f);
             bool canDoubleJump = jumpCount == 1 && jumpLimit > 1;
-            if (jumpRequested && (canGroundJump || canDoubleJump))
+            if (jumpRequested && (canGroundJump))
             {
-                body.AddForce(transform.up * jumpHeight, ForceMode2D.Impulse);
+                //body.AddForce(transform.up * jumpHeight, ForceMode2D.Impulse);
+                body.linearVelocity = new Vector2(body.linearVelocityX, jumpHeight);
+                jumpCount++;
+                coyoteTimeCounter = 0f;
+                doubleJumpActive = false;
+            }
+            if (jumpRequested && (canDoubleJump)&&doubleJumpActive)//&&doubleJumpActive)
+            {
+                //body.AddForce(transform.up * jumpHeight, ForceMode2D.Impulse);
+                body.linearVelocity = new Vector2(body.linearVelocityX, jumpHeight);
                 jumpCount++;
                 coyoteTimeCounter = 0f;
             }
+            if (!jumpRequested && body.linearVelocityY > 0)
+            {
+                body.linearVelocity = new Vector2(body.linearVelocityX, body.linearVelocityY/jumpHoldReduction);
+            }
 
-            jumpRequested = false;
+
+            //jumpRequested = false;
         }
         else if (aiming)
         {
@@ -234,7 +286,7 @@ public class PlayerController : MonoBehaviour
     }
     void OnCollisionEnter2D(Collision2D Coll)
     {
-        if (Coll.gameObject.CompareTag("Floor"))
+        if (Coll.gameObject.CompareTag("Floor")|| Coll.gameObject.CompareTag("Grate"))
         {
             groundColliders.Add(Coll.collider);
             grounded = true;
@@ -246,6 +298,7 @@ public class PlayerController : MonoBehaviour
     {
         if (coll.gameObject.CompareTag("Floor"))
         {
+            grounded = false;
             groundColliders.Remove(coll.collider);
             grounded = groundColliders.Count > 0;
         }
@@ -255,4 +308,31 @@ public class PlayerController : MonoBehaviour
     {
         return facingRight;
     }
+    public void setBreadCrumbLimit(int a)
+    {
+        BreadCrumbLimit = a;
+    }
+    public void resetBreadcrumbCount()
+    {
+        BreadCrumbAmount = 0;// BreadCrumbLimit;
+        foreach (GameObject c in BreadcrumbList)
+        {
+            Destroy(c);
+        }
+        BreadcrumbList.Clear();
+    }
+   //public int getBreadcrumbs()
+   // {
+   //     return BreadCrumbAmount;
+   // }
+
+   // public void setBreadcrumbs(int breadcrumbs)
+   // {
+   //     BreadCrumbAmount = breadcrumbs;
+   // }
+    public bool getGrounded()
+    {
+        return grounded;
+    }
+
 }
