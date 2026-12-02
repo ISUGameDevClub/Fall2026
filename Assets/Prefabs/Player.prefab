@@ -89,7 +89,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4649701937448815278, guid: 202454ee960a90941b438aece6551654, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -124,6 +124,7 @@ MonoBehaviour:
   BreadCrumbLimit: 3
   BreadCrumbAmount: 0
   range: 5
+  RangeCircle: {fileID: 0}
   inputDisabled: 0
 --- !u!114 &4463789522434062145
 MonoBehaviour:
@@ -224,9 +225,13 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: eb402809-35c3-4108-a511-5a26d599529f
     m_ActionName: 'Player/Throw[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: e33f57b7-ad89-4d0d-92c3-1bee2cbe98cc
+    m_ActionName: 'Player/Mastermind[/Mouse/rightButton,/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
-  m_DefaultActionMap: 
+  m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!50 &1147552363782828680
@@ -266,7 +271,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: d97f63f4f18780845adbcc93cdc903bc, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -305,7 +310,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e054df76fa92e714ba64bb699a279ca6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraManager
-  cameraFollowPosition: {x: 1.5, y: 1, z: 0}
+  cameraFollowPosition: {x: 1.75, y: 2.3, z: 0}
   stiffness: 3
   followZoom: 0
 --- !u!95 &6884722518628957188
@@ -401,9 +406,9 @@ Transform:
   m_GameObject: {fileID: 9020524320990406629}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4.14516, y: 0.19939995, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 1.701, y: 0.19939995, z: 0}
+  m_LocalScale: {x: 5.48, y: 5.48, z: 10.96}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 8065683024100579224}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -456,7 +461,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 0d758f9d2544a9042add8adca75f9cbf, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 942abc2cc3036f945aa344f6370b8d94, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

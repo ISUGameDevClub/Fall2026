@@ -45,8 +45,11 @@ public class PopUpRat : MonoBehaviour
 
     void Update()
     {
-        // start popUpTimer
-        popUpTimer += Time.unscaledDeltaTime;
+        // Only count the wait while the rat is hidden.
+        if (popUpTimer <= popUpEnd)
+        {
+            popUpTimer += Time.unscaledDeltaTime;
+        }
         
         // end of popUpTimer
         if (popUpTimer > popUpEnd)
@@ -68,9 +71,9 @@ public class PopUpRat : MonoBehaviour
                 rat.SetActive(false);
 
                 // reset variables with new random numbers
-                popUpTimer -= popUpEnd;
+                popUpTimer = 0f;
                 popUpEnd = SetRandomEnd(0);
-                durationTimer -= durationEnd;
+                durationTimer = 0f;
                 durationEnd = SetRandomEnd(1);
                 wasHit = false;
             }
@@ -97,6 +100,14 @@ public class PopUpRat : MonoBehaviour
     {
         rat.SetActive(false);
         wasHit = true;
+    }
+
+    public void SetTimingRanges(float minimumWait, float maximumWait, float minimumDuration, float maximumDuration)
+    {
+        popUpRangeStart = minimumWait;
+        popUpRangeEnd = maximumWait;
+        durationRangeStart = minimumDuration;
+        durationRangeEnd = maximumDuration;
     }
 
     // method called when puzzle window opened to reset puzzle

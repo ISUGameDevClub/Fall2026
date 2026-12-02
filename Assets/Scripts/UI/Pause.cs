@@ -17,18 +17,37 @@ public class Pause : MonoBehaviour
     private bool paused = false;
     void Awake()
     {
+        if (canvas == null)
+        {
+            Debug.LogError("Pause requires a canvas.", this);
+            enabled = false;
+            return;
+        }
+
         canvas.enabled = false;
-        optionsPanel.SetActive(false);
+        if (optionsPanel != null)
+        {
+            optionsPanel.SetActive(false);
+        }
+        else
+        {
+            Debug.LogWarning("Pause has no options panel assigned.", this);
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame && !paused)
+        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            return;
+        }
+
+        if (!paused)
         {
             pauseGame();
         }
-        else if (Keyboard.current.escapeKey.wasPressedThisFrame && paused)
+        else
         {
             unpauseGame();
         }
@@ -52,11 +71,21 @@ public class Pause : MonoBehaviour
     }
     public void openOptions()
     {
-        optionsPanel.SetActive(true);
+        if (optionsPanel != null)
+        {
+            optionsPanel.SetActive(true);
+        }
+        else
+        {
+            Debug.LogWarning("Cannot open options: no options panel is assigned.", this);
+        }
     }
     public void closeOptions()
     {
-        optionsPanel.SetActive(false);
+        if (optionsPanel != null)
+        {
+            optionsPanel.SetActive(false);
+        }
     }
     public void updateMusicVolume()
     {

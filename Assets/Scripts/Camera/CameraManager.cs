@@ -37,6 +37,11 @@ public class CameraManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
+
         // Follow State Logic
         if (state == 0)
         {

@@ -1,8 +1,4 @@
-using FMODUnity;
-using Unity.VisualScripting;
-using UnityEditor.U2D.Aseprite;
 using UnityEngine;
-using System.Collections;
 
 
 /*
@@ -11,18 +7,22 @@ using System.Collections;
  * Animal Control GameObject:
  *      - Make sure it has a "AnimalControl" tag!!!
  *      - Make sure it has a Rigidbody2D
- *      - Make sure it has a BoxCollider2D (NOT a trigger!!!)
+ *      - Make sure it has a CapsuleCollider2D or BoxCollider2D (NOT a trigger!!!)
  *      - SpriteRenderer
- *      - This animalControlAI script!!!
+ *      - Animator using the AnimalControl controller
+ *      - This AnimalControlAI script
  * Player: Tag = "Player" If the player does not have the "Player" tag, this ain't gonna work right.
+ * Animator parameters: MoveSpeed (float), Spotted (trigger), Chasing (bool).
  *
  * Level geometry:
  *      - Needs a Collider2D
  *      - The "AI" recognizes all surfaces that have the "ground" layer. If it does not have a "ground" layer, the AI won't detect it.
+ * Patrol Range is the distance to either side of the starting position.
+ * Select the enemy in the Scene view to see its patrol limits. Chasing can
+ * leave this range; after losing sight, the enemy returns to it.
  *
- * The AI finds the Player by tag(!!!), checks its distance, checks whether
- * the Player is in front, then uses a Raycast to see whether a wall
- * or other Ground object is blocking its view.
+ * The AI finds the Player by tag(!!!), checks its distance, then uses a
+ * Raycast to see whether a wall or other Ground object is blocking its view.
  */
 
 /*
@@ -33,13 +33,16 @@ using System.Collections;
  * So, the enemy is really simple.
  * The Enemy will turn around and change its velocity when it encounters: A ledge, a wall (classified with a "ground" layer!), or another "AnimaControl" tagged enemy.
  * Since I don't know where anything about any checkpoints, I've assumed "they go back to last checkpoint" as "not my job."
- * So, when the enemy has seen the player, the AI will stop in its tracks.
- * I've left a clearly labeled spot where "back to last checkpoint" logic should go. Ya can't miss it.
- * The player is only "seen" when there is not an obstacle in the way + the player is to the enemy's FRONT. You CAN sneak BEHIND the enemy without being caught.
+ * When the enemy first sees the player, it plays its spot animation and chases.
+ * The player can be spotted on either side as long as line of sight is clear.
  */
 
-public class animalControlAI : MonoBehaviour
+public class AnimalControlAI : MonoBehaviour
 {
+    private static readonly int MoveSpeedParameter = Animator.StringToHash("MoveSpeed");
+    private static readonly int SpottedParameter = Animator.StringToHash("Spotted");
+    private static readonly int ChasingParameter = Animator.StringToHash("Chasing");
+
     //AI variables
     /* [SerializeField] keeps the variable private
      * while still allowing us to change it from Unity's Inspector tab.
@@ -47,6 +50,10 @@ public class animalControlAI : MonoBehaviour
 
     //How fast Animal Control moves while patrolling.
     [SerializeField] private float moveSpeed = 3.0f;
+
+    [SerializeField] private float chaseSpeed = 4.0f;
+
+    [SerializeField, Min(0f)] private float patrolRange = 5.0f;
 
     //-1 and +1 for direction. -1 for left, +1 for right.
     private int moveDirection = 1;
@@ -60,7 +67,7 @@ public class animalControlAI : MonoBehaviour
 
     //Which physics layer(s) count as solid level geometry.
     //Set this to the "Ground" layer in Unity's Inspector panel!!!
-    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private LayerMask groundLayer = 1 << 3;
 
 
     //How far IN FRONT of Animal Contorl's foot we begin checking for a ledge.
@@ -88,33 +95,22 @@ public class animalControlAI : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
 
-    //Reference to the Animal Control's physical BoxCollider2D.
+    //Reference to the Animal Control's physical collider.
     //We use its size when checking for walls and ledges.
-    private BoxCollider2D bodyCollider;
+    private Collider2D bodyCollider;
 
     //Reference to the Player's Transform.
     //We use this to know where the Player currently is.
     private Transform playerTransform;
 
-    PlayerController playercontoller;
-    GameObject playerObject;
-
-    // Reference to the players body.
-    // We use to disable the player movement when caught. 
-    private Rigidbody2D playerRigidBody; 
-
-    // Reference to the players collision. 
-    // Use it to make the control bot collide. 
-    private CapsuleCollider2D playerCapsuleColider;
-
     private PlayerRespawn playerRespawn;
+    private Animator animator;
+    private bool isChasing;
+    private bool wasPlayerVisible;
+    private float patrolCenterX;
 
     public float timeBeforeFree;
-    // Once bot finds player it freezes, but how long to wait before unfreezing
-
-    // Reference for the AI. 
-    // Use it to stop the AI bot movement. 
-    private bool stopMoving; 
+    // Kept serialized so existing prefab values remain intact.
 
     private void Awake() //Upon initialization of this particular component.
                          //"Start()" would be closer to UE5's "BeginPlay"
@@ -125,17 +121,32 @@ public class animalControlAI : MonoBehaviour
          * Find the components attached to this same GameObject (~Actor)
          * and store references to them.
          *
-         * Because of this, the Rigidbody2D, SpriteRenderer, and BoxCollider2D
+         * Because of this, the Rigidbody2D, SpriteRenderer, and physical collider
          * all need to be attached to the same GameObject as this script.
          */
         rigidBody = GetComponent<Rigidbody2D>();
 
         spriteRenderer = GetComponent<SpriteRenderer>();
 
-        bodyCollider = GetComponent<BoxCollider2D>();
-
-       
-
+        bodyCollider = GetComponent<CapsuleCollider2D>();
+        if (bodyCollider == null)
+        {
+            bodyCollider = GetComponent<BoxCollider2D>();
+        }
+        if (bodyCollider == null || !bodyCollider.enabled || bodyCollider.isTrigger)
+        {
+            Debug.LogError("Animal Control requires an enabled, non-trigger CapsuleCollider2D or BoxCollider2D.", this);
+            enabled = false;
+            return;
+        }
+        patrolCenterX = rigidBody.position.x;
+        animator = GetComponent<Animator>();
+        if (animator == null)
+        {
+            Debug.LogError("Animal Control requires an Animator component.", this);
+            enabled = false;
+            return;
+        }
 
         /*
          * Search the scene for the GameObject tagged "Player."
@@ -144,86 +155,89 @@ public class animalControlAI : MonoBehaviour
          * This means Animal Control can keep track of where the Player is
          * without needing a CircleCollider2D trigger around itself.
          */
-         playerObject =
-            GameObject.FindGameObjectWithTag("Player");
-        playercontoller = playerObject.GetComponent<PlayerController>();
-
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         if (playerObject != null)
         {
             playerTransform = playerObject.transform;
+            playerRespawn = playerObject.GetComponent<PlayerRespawn>();
+            if (playerRespawn == null)
+            {
+                Debug.LogError("The Player object requires a PlayerRespawn component.", playerObject);
+            }
         }
-        playerRigidBody = playerObject.GetComponent<Rigidbody2D>();
-        playerCapsuleColider = playerObject.GetComponent<CapsuleCollider2D>();
-        playerRespawn = playerObject.GetComponent<PlayerRespawn>();
     }
 
 
 
     private void FixedUpdate() //Good for physics-related behavior
     {
-        /*
-         * FIRST, check whether Animal Control can currently see the Player.
-         * If it CAN see the Player, stop Animal Control's horizontal movement.
-         */
-        
-        
-            if (CanSeePlayer())
+        bool playerVisible = CanSeePlayer();
+        if (playerVisible && !wasPlayerVisible)
+        {
+            animator.SetTrigger(SpottedParameter);
+        }
+        wasPlayerVisible = playerVisible;
+
+        isChasing = playerVisible;
+        animator.SetBool(ChasingParameter, isChasing);
+
+        float speed = isChasing ? chaseSpeed : moveSpeed;
+        if (isChasing)
+        {
+            float horizontalDifference = playerTransform.position.x - transform.position.x;
+            if (Mathf.Abs(horizontalDifference) > 0.05f)
             {
-            //AI has successfully detected the player.
-            playercontoller.inputDisabled = true;
-                playerRigidBody.linearVelocity = new Vector2(0f,0f);
-            IEnumerator coroutine;
-            coroutine = UnfreezePlayer();
-            StartCoroutine(coroutine);
-            //UnfreezePlayer();
-
-            //Commented code below is if we want to overlap the bot and make them stop moving. 
-                    //playerCapsuleColider.isTrigger = true;
-                    //playerRigidBody.gravityScale = 0f;
-                //gameObject("Player") set linear velocity to zero; 
-            //Move to collide with player funciton. 
-
-                //Return ends this particular FixedUpdate() here.
-                //This prevents the normal patrol behavior below from running.
-                //return;
+                SetFacingDirection(horizontalDifference > 0f ? 1 : -1);
             }
-            IEnumerator UnfreezePlayer()
-        {
-            yield return new WaitForSeconds(timeBeforeFree);
-            playercontoller.inputDisabled = false;
+
+            if (CheckForLedge(speed))
+            {
+                speed = 0f;
+            }
         }
-        
-         //If Animal Control DOESN'T see teh Player, continue patrolling.
-       
-         /* Turn around if:
-         *     1. There is a wall ahead
-         * OR
-         *      2. There is NOT ground ahead (a ledge)
-         */
-        if (CheckForWall() || CheckForLedge())
+        else
         {
-            TurnAround(); //tada
+            float range = Mathf.Max(0f, patrolRange);
+            float offset = rigidBody.position.x - patrolCenterX;
+            if (range == 0f && Mathf.Approximately(offset, 0f))
+            {
+                speed = 0f;
+            }
+            else
+            {
+                if (IsAtPatrolLimit(offset, range, speed))
+                {
+                    TurnAround();
+                }
+
+                if (CheckForWall() || CheckForLedge(speed))
+                {
+                    TurnAround();
+                    if (offset * moveDirection >= range || CheckForWall() || CheckForLedge(speed))
+                    {
+                        TurnAround();
+                        speed = 0f;
+                    }
+                }
+            }
+
+            float distanceToLimit = range - offset * moveDirection;
+            speed = Mathf.Min(speed, Mathf.Max(0f, distanceToLimit) / Time.fixedDeltaTime);
         }
 
-
-        /*
-         * Set Animal Control's horizontal velocity.
-         * We calculate X-velocity using moveDirection * moveSpeed.
-         *
-         * If moveDirection is 1: 1 * moveSpeed = Move Right
-         * If moveDirection is -1: -1 * moveSpeed = Move Left
-         *
-         * We preserve the existing Y-velocity so gravity is
-         * still free to make Animal Control fall normally. (I think)
-         */
-
-        if (stopMoving == false)
-        { rigidBody.linearVelocity = new Vector2(
-            moveDirection * moveSpeed, rigidBody.linearVelocity.y
+        rigidBody.linearVelocity = new Vector2(
+            moveDirection * speed,
+            rigidBody.linearVelocity.y
         );
-        }
+        animator.SetFloat(MoveSpeedParameter, Mathf.Abs(rigidBody.linearVelocity.x));
 
-        
+    }
+
+    private bool IsAtPatrolLimit(float offset, float range, float speed)
+    {
+        // Reverse within one physics step rather than relying on an exact float position.
+        float tolerance = Mathf.Min(range * 0.5f, Mathf.Max(0.001f, Mathf.Max(0f, speed) * Time.fixedDeltaTime));
+        return offset * moveDirection >= range - tolerance;
     }
 
 
@@ -233,38 +247,31 @@ public class animalControlAI : MonoBehaviour
     {
         //Multiply the current direction by -1
         //Every call reverses the movement direction.
-        moveDirection *= -1;
+        SetFacingDirection(-moveDirection);
+    }
 
-        /* "flipX" is a bool belonging to the SpriteRenderer
-         * false = sprite drawn normally
-         * true = sprite horizontally mirrored
-         */
-        //Every time we turn around, we swap the CURRENT flipX state.
-        spriteRenderer.flipX = !spriteRenderer.flipX; //Since the test sprite is symmetrical, you can't really tell, but trust me bro.
+    private void SetFacingDirection(int direction)
+    {
+        moveDirection = direction;
+        spriteRenderer.flipX = moveDirection < 0;
     }
 
 
 
-    //Called when teh Animal Control's physical collider hits another collider.
-    private void OnTiggerEnter2D(Collider2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        /*
-         * Check whether the GameObject we hit has the "AnimalControl" tag.
-         * If two Animal Control enemies physically bump into each other,
-         * they should both know to turn around instead of pushing forever.
-         */
-        if (collision.gameObject.CompareTag("AnimalControl")) //Again, make sure the AI has the tag!!!
+        if (collision.gameObject.CompareTag("AnimalControl"))
         {
             TurnAround();
         }
-        if (collision.gameObject.CompareTag("Player"))
+        else if (collision.gameObject.CompareTag("Player") && playerRespawn != null)
         {
             playerRespawn.Respawn();
         }
     }
-    private void OnTriggerStay2D(Collider2D collision)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player") && playerRespawn != null)
         {
             playerRespawn.Respawn();
         }
@@ -313,17 +320,7 @@ public class animalControlAI : MonoBehaviour
 
 
         /*
-         * STEP 2: Is the Player actually IN FRONT of Animal Control?
-         *
-         * Being *inside* the radius alone is not enough.
-         * See "IsPlayerInFront()" function.
-         */
-        if (!IsPlayerInFront())
-        {
-            return false;
-        }
-        /*
-         * STEP 3: Is a wall blocking Animal Control's view?
+         * STEP 2: Is a wall blocking Animal Control's view?
          * First, make an approximate "eye position." 
          * Maybe play around with this value, cuz I never really checked.
          * See "eyeHeight" variable.
@@ -399,31 +396,10 @@ public class animalControlAI : MonoBehaviour
          * If we reached this point:
          * The Player exists. Yes
          * The Player is close enough. Yes
-         * The Player is in front. Yes
          * Nothing on the Ground layer is blocking the view. Yes
          * Therefore, Animal Control can see the Player.
          */
         return true; //Seen!
-    }
-
-
-
-    //Checks whether teh Player is on the side Animal Control is currently facing.
-    private bool IsPlayerInFront()
-    {
-        /*
-         * If moveDirection is +1, Animal Control is moving RIGHT.
-         * So, the Player's X position needs to be GREATER than ours.
-         */
-        if (moveDirection == 1)
-        {
-            return playerTransform.position.x > transform.position.x;
-        }
-        /*
-         * Otherwise, moveDirection is -1 and Animal Control is moving LEFT.
-         * So, the Player's X position needs to be LESS than ours.
-         */
-        return playerTransform.position.x < transform.position.x;
     }
 
 
@@ -466,7 +442,7 @@ public class animalControlAI : MonoBehaviour
 
 
     //Makes the "AI" check whether there is still floor in front of it.
-    private bool CheckForLedge()
+    private bool CheckForLedge(float speed)
     {
         /*
          * Find a point slightly IN FRONT of Animal Control's front foot.
@@ -483,7 +459,7 @@ public class animalControlAI : MonoBehaviour
             bodyCollider.bounds.center.x +
             (
                 (bodyCollider.bounds.extents.x +
-                 ledgeCheckForwardDistance)
+                 ledgeCheckForwardDistance + Mathf.Max(0f, speed) * Time.fixedDeltaTime)
                 * moveDirection
             ),
             //Start just slightly above the very bottom of the collider.
@@ -507,5 +483,17 @@ public class animalControlAI : MonoBehaviour
        // Debug.Log("Found Ledge: " + groundHit == null);
         //No Ground layer underneath the forward point = there is a ledge ahead.
         return groundHit.collider == null;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        float centerX = Application.isPlaying ? patrolCenterX : transform.position.x;
+        float range = Mathf.Max(0f, patrolRange);
+        Vector3 left = new Vector3(centerX - range, transform.position.y, transform.position.z);
+        Vector3 right = new Vector3(centerX + range, transform.position.y, transform.position.z);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(left, right);
+        Gizmos.DrawWireSphere(left, 0.15f);
+        Gizmos.DrawWireSphere(right, 0.15f);
     }
 }

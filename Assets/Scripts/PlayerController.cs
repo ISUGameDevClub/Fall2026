@@ -27,7 +27,6 @@ public class PlayerController : MonoBehaviour
     public bool ableToMove;
     //
     [SerializeField] private GameObject Reticle;
-    private Vector3 mousePos;
     private bool aiming;
     private InputAction Aim;
     private bool facingRight;
@@ -51,6 +50,7 @@ public class PlayerController : MonoBehaviour
 
     // Pigeon stuff
     private PigeonManager pigeon;
+    private readonly List<GameObject> pendingPigeonBreadcrumbs = new List<GameObject>();
     /*
      Odin notes understanding the above. 
     PigeonManager: The script name. 
@@ -83,11 +83,32 @@ public class PlayerController : MonoBehaviour
         ableToMove = true;
         aiming = false;
 
-        pigeon = GameObject.FindGameObjectWithTag("Pigeon").GetComponent<PigeonManager>();
+        GameObject pigeonObject = GameObject.FindGameObjectWithTag("Pigeon");
+        pigeon = pigeonObject != null ? pigeonObject.GetComponent<PigeonManager>() : null;
+        if (pigeon == null)
+        {
+            Debug.LogWarning("No PigeonManager found; breadcrumb collection is unavailable until a pigeon is released.", this);
+        }
         //walkSpeed = speed;
         animator = gameObject.GetComponent<Animator>();
         spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
+        facingRight = !spriteRenderer.flipX;
+        if (RangeCircle == null)
+        {
+            Debug.LogWarning("No aim range circle is assigned.", this);
+        }
+    }
 
+    [Header("Momentum")]
+    [SerializeField] private float airAcceleration = 25f; // how fast input changes horizontal speed after a swing
+    private bool carryMomentum;
+    private SwingController swing;
+
+    public Vector2 MoveInput => moveInput;
+
+    public void KeepAirMomentum()
+    {
+        carryMomentum = true;
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -140,10 +161,67 @@ public class PlayerController : MonoBehaviour
             Debug.Log("Spawned Breadcrumb: " + BCGO);
             BreadCrumbAmount++;
             BreadcrumbList.Add(BCGO);
-            pigeon.SpawnedBreadcrumb(BCGO);
+            if (pigeon != null)
+            {
+                pigeon.SpawnedBreadcrumb(BCGO);
+            }
+            else
+            {
+                pendingPigeonBreadcrumbs.Add(BCGO);
+            }
             // ^Tracking breadcrumb spawns to send to pigeon60.cs
             // Using pigeon instead of Pigeon60 because it is the name of the variable we store data in.^
         }
+
+    }
+
+    public bool ReleasePigeon(PigeonManager prefab, Vector3 position)
+    {
+        SwingController swing = GetComponent<SwingController>();
+        if (swing == null)
+        {
+            Debug.LogError("Cannot release a pigeon without a SwingController.", this);
+            return false;
+        }
+
+        bool createdPigeon = false;
+        if (pigeon == null)
+        {
+            if (prefab == null)
+            {
+                Debug.LogError("Assign a pigeon prefab to the box before releasing it.", this);
+                return false;
+            }
+
+            pigeon = Instantiate(prefab, position, Quaternion.identity);
+            createdPigeon = true;
+        }
+
+        bool wasReleased = pigeon.IsReleased;
+        if (!pigeon.Release(this, swing))
+        {
+            if (createdPigeon)
+            {
+                Destroy(pigeon.gameObject);
+                pigeon = null;
+            }
+            return false;
+        }
+        if (!wasReleased)
+        {
+            pigeon.transform.position = new Vector3(position.x, position.y, transform.position.z);
+        }
+
+        foreach (GameObject crumb in pendingPigeonBreadcrumbs)
+        {
+            if (crumb != null)
+            {
+                pigeon.SpawnedBreadcrumb(crumb);
+            }
+        }
+        pendingPigeonBreadcrumbs.Clear();
+        swing.SetPigeon(pigeon);
+        return true;
     }
     public void addBreadCrumbs(int increase)
     {
@@ -166,12 +244,10 @@ public class PlayerController : MonoBehaviour
             animator.SetBool("Throwing", true);
             GameObject BCGO = Instantiate(BreadcrumbPrefab, new Vector3(transform.position.x, transform.position.y, transform.position.z), Quaternion.identity);
             BreadCrumbAmount++;
-            //BCGO.GetComponent<BreadCrumbBehavior>().CurrentPosition = new Vector2(mousePos.x, mousePos.y);
             //BCGO.GetComponent<BreadCrumbBehavior>().thrown = true;
             BCGO.GetComponent<BreadCrumbBehavior>().parent = gameObject;
             BCGO.GetComponent<BreadCrumbBehavior>().target = Reticle;
             BCGO.GetComponent<BreadCrumbBehavior>().thrown = true;
-            //BCGO.GetComponent<BreadCrumbBehavior>().mousePos = new Vector2(mousePos.x, mousePos.y);
             //BCGO.GetComponent<Rigidbody2D>().AddForce(Vector2.one * 250);
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownRight = true;
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownLeft = true;
@@ -224,9 +300,37 @@ public class PlayerController : MonoBehaviour
             coyoteTimeCounter = Mathf.Max(0f, coyoteTimeCounter - Time.fixedDeltaTime);
         }
 
+        if (swing == null)
+        {
+            swing = GetComponent<SwingController>();
+        }
+        if (swing != null && swing.IsSwinging)
+        {
+            return; // the swing owns the velocity so momentum isn't overwritten
+        }
+        if (grounded)
+        {
+            carryMomentum = false;
+        }
+
         if (ableToMove)
         {
+            if (carryMomentum)
+            {
+                // Keep flung momentum; input only nudges it instead of snapping to walk speed.
+                float targetX = moveInput.x * speed;
+                float vx = body.linearVelocity.x;
+                if (Mathf.Abs(moveInput.x) > 0.05f &&
+                    (Mathf.Abs(vx) < speed || Mathf.Sign(vx) != Mathf.Sign(moveInput.x)))
+                {
+                    vx = Mathf.MoveTowards(vx, targetX, airAcceleration * Time.fixedDeltaTime);
+                }
+                body.linearVelocity = new Vector2(vx, body.linearVelocity.y);
+            }
+            else
+            {
                 body.linearVelocity = new Vector2(moveInput.x * speed, body.linearVelocity.y);
+            }
 
             bool canGroundJump = jumpCount == 0 && (grounded || coyoteTimeCounter > 0f);
             bool canDoubleJump = jumpCount == 1 && jumpLimit > 1;
@@ -253,31 +357,6 @@ public class PlayerController : MonoBehaviour
 
             //jumpRequested = false;
         }
-        else if (aiming)
-        {
-            
-            //if (Vector2.Distance(transform.position, Reticle.transform.position) > range)
-            //{
-                //Debug.Log("Out of range");
-            //}
-            //else
-             mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Mouse.current.position.ReadValue().x, Mouse.current.position.ReadValue().y, Camera.main.nearClipPlane));
-            
-            if (Vector2.Distance(transform.position, mousePos) < range)
-            {
-                Reticle.transform.position = mousePos;
-                if (mousePos.x > transform.position.x)
-                {
-                    spriteRenderer.flipX = false;
-                    facingRight = true;
-                }
-                else if (mousePos.x < transform.position.x)
-                {
-                    spriteRenderer.flipX = true;
-                    facingRight = false;
-                }
-            }
-        }
     }
     void StartAim()
     {
@@ -285,16 +364,26 @@ public class PlayerController : MonoBehaviour
         ableToMove = false;
         aiming = true;
         Reticle.SetActive(true);
+        PositionReticleByFacing();
         gameObject.GetComponent<SwingController>().enabled = false;
         body.linearVelocity = new Vector2(0, 0);
         moveInput = new Vector2(0, 0);
-        mousePos = Camera.main.ScreenToWorldPoint(new Vector3(Mouse.current.position.ReadValue().x, Mouse.current.position.ReadValue().y, Camera.main.nearClipPlane));
-        Reticle.transform.position = mousePos;
-        RangeCircle.SetActive(true);
-        //range = (RangeCircle.transform.localScale.x/2);
-        RangeCircle.transform.localScale = new Vector3(range * 2, range * 2, range * 2);
+        if (RangeCircle != null)
+        {
+            RangeCircle.SetActive(true);
+            RangeCircle.transform.localScale = new Vector3(range * 2, range * 2, range * 2);
+        }
         //speed = 0;
     }
+
+    private void PositionReticleByFacing()
+    {
+        Vector3 localPosition = Reticle.transform.localPosition;
+        localPosition.x = Mathf.Abs(localPosition.x) * (facingRight ? 1f : -1f);
+        Reticle.transform.localPosition = localPosition;
+        Reticle.GetComponent<SpriteRenderer>().flipX = !facingRight;
+    }
+
     void EndAim()
     {
         animator.SetBool("Aiming", false);
@@ -302,16 +391,29 @@ public class PlayerController : MonoBehaviour
         aiming = false;
         Reticle.SetActive(false);
         gameObject.GetComponent<SwingController>().enabled = true;
-        RangeCircle.SetActive(false);
+        if (RangeCircle != null)
+        {
+            RangeCircle.SetActive(false);
+        }
         //
         //speed = walkSpeed;
         
     }
     void OnCollisionEnter2D(Collision2D Coll)
     {
-        if (Coll.gameObject.CompareTag("Floor")|| Coll.gameObject.CompareTag("Grate"))
+        TrackGroundContact(Coll);
+    }
+
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        TrackGroundContact(collision);
+    }
+
+    private void TrackGroundContact(Collision2D collision)
+    {
+        if ((collision.gameObject.CompareTag("Floor") || collision.gameObject.CompareTag("Grate")) &&
+            groundColliders.Add(collision.collider))
         {
-            groundColliders.Add(Coll.collider);
             grounded = true;
             jumpCount = 0;
         }
@@ -319,10 +421,8 @@ public class PlayerController : MonoBehaviour
 
     void OnCollisionExit2D(Collision2D coll)
     {
-        if (coll.gameObject.CompareTag("Floor"))
+        if (groundColliders.Remove(coll.collider))
         {
-            grounded = false;
-            groundColliders.Remove(coll.collider);
             grounded = groundColliders.Count > 0;
         }
     }
