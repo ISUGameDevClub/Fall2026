@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public class PigeonManager : MonoBehaviour
 {
     private Queue<GameObject> BreadCrumbs = new Queue<GameObject>();
+    private readonly Queue<BreadCrumbBehavior> thrownBreadCrumbs = new Queue<BreadCrumbBehavior>();
     /* Odin Understanding: The "Queue<GameObject>" states that this is a queue using GameObject.
      * This Queue's name is BreadCrumbs.*/
     private SpriteRenderer sprite;
@@ -25,10 +26,14 @@ public class PigeonManager : MonoBehaviour
     private SwingController swing;
     private Transform hook;
     private GameObject crumbTarget;
+    private bool visitingThrownCrumb;
+    private float crumbWaitUntil;
     private Animator animator;
     private static readonly int FlyAnimation = Animator.StringToHash("Base Layer.PigeonFly");
     private static readonly int LandAnimation = Animator.StringToHash("Base Layer.PigeonLand");
     public bool IsReleased => released;
+    public bool CanPrepareForHook => released && isActiveAndEnabled &&
+        (releasedState == ReleasedState.Following || releasedState == ReleasedState.Returning);
     //^ What the pigeon will go after. Whether that is the player or bread crumbs. The collider. 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -184,6 +189,18 @@ public class PigeonManager : MonoBehaviour
         // This is for the queue with the spawning bread crumbs. 
     }
 
+    public void SpawnedThrownBreadcrumb(GameObject breadCrumb)
+    {
+        BreadCrumbBehavior crumb = breadCrumb.GetComponent<BreadCrumbBehavior>();
+        if (crumb == null)
+        {
+            Debug.LogError("Thrown breadcrumb is missing BreadCrumbBehavior.", breadCrumb);
+            return;
+        }
+
+        thrownBreadCrumbs.Enqueue(crumb);
+    }
+
     public bool Release(PlayerController playerController, SwingController swingController)
     {
         if (released)
@@ -222,8 +239,7 @@ public class PigeonManager : MonoBehaviour
 
     public bool PrepareForHook(Transform targetHook)
     {
-        if (!released || !isActiveAndEnabled || targetHook == null ||
-            (releasedState != ReleasedState.Following && releasedState != ReleasedState.Returning))
+        if (!CanPrepareForHook || targetHook == null)
         {
             return false;
         }
@@ -265,9 +281,14 @@ public class PigeonManager : MonoBehaviour
             return;
         }
 
+        if (releasedState == ReleasedState.Following)
+        {
+            SendToNextThrownCrumb();
+        }
+
         if (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame &&
             (releasedState == ReleasedState.Following || releasedState == ReleasedState.Returning ||
-             releasedState == ReleasedState.WaitingAtCrumb))
+             (releasedState == ReleasedState.WaitingAtCrumb && !visitingThrownCrumb)))
         {
             SendToNextCrumb();
         }
@@ -339,19 +360,59 @@ public class PigeonManager : MonoBehaviour
                 }
                 else if (MoveTowards(crumbTarget.transform.position))
                 {
-                    BreadCrumbBehavior crumb = crumbTarget.GetComponent<BreadCrumbBehavior>();
-                    if (crumb != null)
+                    releasedState = ReleasedState.WaitingAtCrumb;
+                    if (visitingThrownCrumb)
                     {
-                        crumb.CollectByPigeon();
+                        crumbWaitUntil = Time.time + 5f;
+                        PlayAnimation(LandAnimation);
                     }
                     else
                     {
-                        Debug.LogError("Queued breadcrumb is missing BreadCrumbBehavior.", crumbTarget);
+                        CollectCrumb();
                     }
-                    crumbTarget = null;
-                    releasedState = ReleasedState.WaitingAtCrumb;
                 }
                 break;
+            case ReleasedState.WaitingAtCrumb:
+                if (visitingThrownCrumb && Time.time >= crumbWaitUntil)
+                {
+                    CollectCrumb();
+                    releasedState = ReleasedState.Returning;
+                    PlayAnimation(FlyAnimation);
+                }
+                break;
+        }
+    }
+
+    private void CollectCrumb()
+    {
+        if (crumbTarget != null)
+        {
+            BreadCrumbBehavior crumb = crumbTarget.GetComponent<BreadCrumbBehavior>();
+            if (crumb != null)
+            {
+                crumb.CollectByPigeon();
+            }
+            else
+            {
+                Debug.LogError("Queued breadcrumb is missing BreadCrumbBehavior.", crumbTarget);
+            }
+        }
+        crumbTarget = null;
+    }
+
+    private void SendToNextThrownCrumb()
+    {
+        while (thrownBreadCrumbs.Count > 0 && thrownBreadCrumbs.Peek() == null)
+        {
+            thrownBreadCrumbs.Dequeue();
+        }
+
+        if (thrownBreadCrumbs.Count > 0 && thrownBreadCrumbs.Peek().collectable)
+        {
+            crumbTarget = thrownBreadCrumbs.Dequeue().gameObject;
+            visitingThrownCrumb = true;
+            releasedState = ReleasedState.FlyingToCrumb;
+            PlayAnimation(FlyAnimation);
         }
     }
 
@@ -365,7 +426,9 @@ public class PigeonManager : MonoBehaviour
         if (BreadCrumbs.Count > 0)
         {
             crumbTarget = BreadCrumbs.Dequeue();
+            visitingThrownCrumb = false;
             releasedState = ReleasedState.FlyingToCrumb;
+            PlayAnimation(FlyAnimation);
         }
         else if (releasedState == ReleasedState.WaitingAtCrumb)
         {

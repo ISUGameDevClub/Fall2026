@@ -27,6 +27,11 @@ public class PlayerRespawn : MonoBehaviour
 
     public void Respawn()
     {
+        BoxGrabber boxGrabber = GetComponent<BoxGrabber>();
+        if (boxGrabber != null)
+        {
+            boxGrabber.ReleaseBox();
+        }
         rigidbody.linearVelocity = Vector3.zero;
         transform.position = respawnpoint;
         playerController.resetBreadcrumbCount();

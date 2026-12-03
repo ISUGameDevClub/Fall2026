@@ -6,6 +6,7 @@ public class BoxRemover : MonoBehaviour
     [SerializeField] private PigeonManager pigeonPrefab;
     private bool playerInside;
     private PlayerController player;
+    public bool PlayerInside => playerInside;
 
     void Start()
     {

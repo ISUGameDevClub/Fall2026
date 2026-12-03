@@ -22,6 +22,12 @@ public class PlayerController : MonoBehaviour
     private readonly HashSet<Collider2D> groundColliders = new HashSet<Collider2D>();
 
     private Rigidbody2D body;
+    private CapsuleCollider2D playerCollider;
+    private BoxGrabber boxGrabber;
+    private Vector2 originalColliderSize;
+    private Vector2 originalColliderOffset;
+    private CapsuleDirection2D originalColliderDirection;
+    private bool colliderRotated;
     private Vector2 moveInput;
     private bool jumpRequested;
     public bool ableToMove;
@@ -49,8 +55,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] GameObject RangeCircle;
 
     // Pigeon stuff
+    [SerializeField] private bool spawnWithPigeon;
     private PigeonManager pigeon;
     private readonly List<GameObject> pendingPigeonBreadcrumbs = new List<GameObject>();
+    private readonly List<GameObject> pendingThrownPigeonBreadcrumbs = new List<GameObject>();
     /*
      Odin notes understanding the above. 
     PigeonManager: The script name. 
@@ -64,6 +72,22 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        playerCollider = GetComponent<CapsuleCollider2D>();
+        boxGrabber = GetComponent<BoxGrabber>();
+        if (boxGrabber == null)
+        {
+            boxGrabber = gameObject.AddComponent<BoxGrabber>();
+        }
+        if (playerCollider != null)
+        {
+            originalColliderSize = playerCollider.size;
+            originalColliderOffset = playerCollider.offset;
+            originalColliderDirection = playerCollider.direction;
+        }
+        else
+        {
+            Debug.LogError("Player requires a CapsuleCollider2D to rotate its collider while moving.", this);
+        }
         if (instance == null)
         {
             instance = this;
@@ -83,11 +107,26 @@ public class PlayerController : MonoBehaviour
         ableToMove = true;
         aiming = false;
 
-        GameObject pigeonObject = GameObject.FindGameObjectWithTag("Pigeon");
-        pigeon = pigeonObject != null ? pigeonObject.GetComponent<PigeonManager>() : null;
-        if (pigeon == null)
+        if (spawnWithPigeon)
         {
-            Debug.LogWarning("No PigeonManager found; breadcrumb collection is unavailable until a pigeon is released.", this);
+            pigeon = GetComponentInChildren<PigeonManager>();
+            if (pigeon == null)
+            {
+                Debug.LogError("Spawn With Pigeon requires an active pigeon child on the player.", this);
+            }
+            else if (ReleasePigeon(null, pigeon.transform.position))
+            {
+                pigeon.transform.SetParent(null, true);
+            }
+        }
+        else
+        {
+            GameObject pigeonObject = GameObject.FindGameObjectWithTag("Pigeon");
+            pigeon = pigeonObject != null ? pigeonObject.GetComponent<PigeonManager>() : null;
+            if (pigeon == null)
+            {
+                Debug.LogWarning("No PigeonManager found; breadcrumb collection is unavailable until a pigeon is released.", this);
+            }
         }
         //walkSpeed = speed;
         animator = gameObject.GetComponent<Animator>();
@@ -131,6 +170,7 @@ public class PlayerController : MonoBehaviour
         {
             if (context.performed)
             {
+                boxGrabber.ReleaseBox();
                 jumpRequested = true;
                 //doubleJumpActive = false;
             }
@@ -220,6 +260,14 @@ public class PlayerController : MonoBehaviour
             }
         }
         pendingPigeonBreadcrumbs.Clear();
+        foreach (GameObject crumb in pendingThrownPigeonBreadcrumbs)
+        {
+            if (crumb != null)
+            {
+                pigeon.SpawnedThrownBreadcrumb(crumb);
+            }
+        }
+        pendingThrownPigeonBreadcrumbs.Clear();
         swing.SetPigeon(pigeon);
         return true;
     }
@@ -252,6 +300,14 @@ public class PlayerController : MonoBehaviour
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownRight = true;
             //BCGO.GetComponent<BreadCrumbBehavior>().thrownLeft = true;
             BreadcrumbList.Add(BCGO);
+            if (pigeon != null)
+            {
+                pigeon.SpawnedThrownBreadcrumb(BCGO);
+            }
+            else
+            {
+                pendingThrownPigeonBreadcrumbs.Add(BCGO);
+            }
         }
     }
     public void FinishThrowing()
@@ -261,6 +317,8 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        SetColliderRotated(ableToMove && !inputDisabled && Mathf.Abs(moveInput.x) > 0.05f);
+
         if (moveInput.x < -0.05)
         {
             spriteRenderer.flipX = true;
@@ -358,6 +416,34 @@ public class PlayerController : MonoBehaviour
             //jumpRequested = false;
         }
     }
+
+    private void SetColliderRotated(bool rotated)
+    {
+        if (playerCollider == null || colliderRotated == rotated)
+        {
+            return;
+        }
+
+        playerCollider.size = rotated
+            ? new Vector2(originalColliderSize.y, originalColliderSize.x)
+            : originalColliderSize;
+        playerCollider.offset = rotated
+            ? new Vector2(-originalColliderOffset.y,
+                originalColliderOffset.y - (originalColliderSize.y - originalColliderSize.x) / 2f)
+            : originalColliderOffset;
+        playerCollider.direction = rotated
+            ? (originalColliderDirection == CapsuleDirection2D.Vertical
+                ? CapsuleDirection2D.Horizontal
+                : CapsuleDirection2D.Vertical)
+            : originalColliderDirection;
+        colliderRotated = rotated;
+    }
+
+    private void OnDisable()
+    {
+        SetColliderRotated(false);
+    }
+
     void StartAim()
     {
         animator.SetBool("Aiming", true);

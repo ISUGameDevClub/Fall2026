@@ -6,7 +6,7 @@ public class PressurePlateDoor : MonoBehaviour
     [SerializeField] public GameObject Door;
     [SerializeField] private Sprite unlockedDoorSprite;
 
-    private HashSet<Collider2D> ratsOnPlate = new HashSet<Collider2D>();
+    private HashSet<Collider2D> occupantsOnPlate = new HashSet<Collider2D>();
     private BoxCollider2D doorCollider;
     private SpriteRenderer doorRenderer;
     private Sprite lockedDoorSprite;
@@ -55,36 +55,37 @@ public class PressurePlateDoor : MonoBehaviour
 
     private void OnCollisionStay2D(Collision2D collision)
     {
-        AddRat(collision.collider);
+        AddOccupant(collision.collider);
     }
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        RemoveRat(collision.collider);
+        RemoveOccupant(collision.collider);
     }
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        AddRat(other);
+        AddOccupant(other);
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        RemoveRat(other);
+        RemoveOccupant(other);
     }
 
-    private void AddRat(Collider2D other)
+    private void AddOccupant(Collider2D other)
     {
-        if (isActiveAndEnabled && other != null && !other.isTrigger &&
-            other.CompareTag("Rat") && ratsOnPlate.Add(other) && EnsureDoorAvailable())
+        if (isActiveAndEnabled && other != null &&
+            (other.CompareTag("Pigeon") || PushPullBox.IsBox(other)) &&
+            occupantsOnPlate.Add(other) && EnsureDoorAvailable())
         {
             doorCollider.enabled = false;
         }
     }
 
-    private void RemoveRat(Collider2D other)
+    private void RemoveOccupant(Collider2D other)
     {
-        if (isActiveAndEnabled && ratsOnPlate.Remove(other) && ratsOnPlate.Count == 0 &&
+        if (isActiveAndEnabled && occupantsOnPlate.Remove(other) && occupantsOnPlate.Count == 0 &&
             EnsureDoorAvailable())
         {
             doorCollider.enabled = true;

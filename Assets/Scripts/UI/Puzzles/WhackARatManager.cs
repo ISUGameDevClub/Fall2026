@@ -20,6 +20,7 @@ public class WhackARatManager : MonoBehaviour
     [Header("Whack-A-Rat")]
     [SerializeField, Min(1)] private int hitsToWin = 10;
     [SerializeField, Min(0.01f)] private float roundDuration = 30f;
+    [SerializeField] private GameObject rewardKey;
 
     [Header("Round Status Text")]
     [SerializeField] private TextMeshProUGUI readyStatus;
@@ -301,7 +302,14 @@ public class WhackARatManager : MonoBehaviour
 
     private void CompleteWin()
     {
-        RaccoonKey.Grant();
+        if (rewardKey != null)
+        {
+            rewardKey.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Assign the Whack-A-Rat reward key.", this);
+        }
         StopRound();
         puzzleView.SetActive(false);
         RestoreGameplay();

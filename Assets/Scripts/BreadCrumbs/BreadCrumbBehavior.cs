@@ -152,7 +152,11 @@ public class BreadCrumbBehavior : MonoBehaviour
         }
         else if (collectable && coll.CompareTag("Pigeon"))
         {
-            CollectByPigeon();
+            PigeonManager pigeon = coll.GetComponent<PigeonManager>();
+            if (pigeon == null || !pigeon.IsReleased)
+            {
+                CollectByPigeon();
+            }
         }
 
         if (coll.gameObject.CompareTag("Floor"))

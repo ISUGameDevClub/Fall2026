@@ -139,17 +139,6 @@
                 },
                 {
                     "name": "",
-                    "id": "0f3d1796-6a6c-4b5f-a8e6-cde5f2c5a6c2",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Swing",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "32dc58d7-225d-45b0-95e3-7e4bc84cf6f8",
                     "path": "<Mouse>/leftButton",
                     "interactions": "",

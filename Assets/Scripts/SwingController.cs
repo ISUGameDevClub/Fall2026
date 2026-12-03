@@ -27,6 +27,9 @@ public class SwingController : MonoBehaviour
     private Transform pendingHook;
     private bool pigeonRequired;
     private bool swingRequested;
+    private GameObject highlightedHook;
+    private SpriteRenderer highlightedRenderer;
+    private Color originalHookColor;
 
     private void Awake()
     {
@@ -41,6 +44,48 @@ public class SwingController : MonoBehaviour
     }
 
     public bool IsSwinging => swingJoint != null && swingJoint.enabled;
+
+    private void Update()
+    {
+        bool canSwing = PlayerController.instance != null &&
+                        PlayerController.instance.ableToMove && !PlayerController.instance.inputDisabled;
+        if (pigeonRequired)
+        {
+            canSwing = canSwing && pigeon != null && pigeon.CanPrepareForHook &&
+                       animator != null && animator.isActiveAndEnabled &&
+                       animator.runtimeAnimatorController != null && animator.HasState(0, PigeonThrowAnimation);
+        }
+
+        SetHighlightedHook(canSwing ? FindNearestHook() : null);
+    }
+
+    private void SetHighlightedHook(GameObject hook)
+    {
+        if (highlightedHook == hook)
+        {
+            return;
+        }
+
+        if (highlightedRenderer != null)
+        {
+            highlightedRenderer.color = originalHookColor;
+        }
+
+        highlightedHook = hook;
+        highlightedRenderer = null;
+        if (hook != null)
+        {
+            highlightedRenderer = hook.GetComponent<SpriteRenderer>();
+            if (highlightedRenderer == null)
+            {
+                Debug.LogWarning("A hook needs a SpriteRenderer to show its targeting highlight.", hook);
+                return;
+            }
+
+            originalHookColor = highlightedRenderer.color;
+            highlightedRenderer.color = originalHookColor * new Color(1f, 1f, 0.35f, 1f);
+        }
+    }
 
     private void FixedUpdate()
     {
@@ -131,6 +176,7 @@ public class SwingController : MonoBehaviour
 
         if (!pendingHook.gameObject.activeInHierarchy || PlayerController.instance == null ||
             !PlayerController.instance.ableToMove || PlayerController.instance.inputDisabled ||
+            pendingHook.position.y < transform.position.y ||
             ((Vector2)(pendingHook.position - transform.position)).sqrMagnitude > maxHookDistance * maxHookDistance ||
             pigeon == null || !pigeon.FlyToHook())
         {
@@ -195,6 +241,11 @@ public class SwingController : MonoBehaviour
 
         foreach (GameObject hook in GameObject.FindGameObjectsWithTag(hookTag))
         {
+            if (pigeonRequired && hook.transform.position.y < transform.position.y)
+            {
+                continue;
+            }
+
             float distance = ((Vector2)(hook.transform.position - transform.position)).sqrMagnitude;
 
             if (distance < nearestDistance)
@@ -229,6 +280,7 @@ public class SwingController : MonoBehaviour
 
     private void OnDisable()
     {
+        SetHighlightedHook(null);
         ReleaseSwing();
     }
 

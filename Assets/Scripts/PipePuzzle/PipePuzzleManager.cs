@@ -1,151 +1,174 @@
-using UnityEngine;
-using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine;
+
 public class PipePuzzleManager : MonoBehaviour
 {
+    private const int GridWidth = 5;
+    private const float RotationDelay = 3f;
+    private static readonly int[] RowOffsets = { -1, 0, 1, 0 };
+    private static readonly int[] ColumnOffsets = { 0, 1, 0, -1 };
+
     [SerializeField] private List<GameObject> Tiles = new List<GameObject>();
-    private readonly List<PipePuzzleTile> waterSources = new List<PipePuzzleTile>();
     [SerializeField] private Sprite StraightSprite;
-    [SerializeField] private Sprite TTileSprite;
+    [SerializeField] private Sprite redTeeSprite;
     [SerializeField] private Sprite ArmTileSprite;
     [SerializeField] private Sprite StraightFillSprite;
-    [SerializeField] private Sprite TTileFillSprite;
+    [SerializeField] private Sprite blueTeeSprite;
     [SerializeField] private Sprite ArmTileFillSprite;
     public bool PuzzleSolved;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private readonly List<PipePuzzleTile> tiles = new List<PipePuzzleTile>();
+    private readonly List<int> waterSources = new List<int>();
+    private readonly List<PipePuzzleTile> connectedPipes = new List<PipePuzzleTile>();
+    private readonly Queue<int> pendingTiles = new Queue<int>();
+    private bool[] reachable;
+    private float rotationTime;
+
+    private void Start()
     {
-        foreach (GameObject tile in Tiles)
+        if (Tiles.Count != GridWidth * GridWidth)
         {
-            PipePuzzleTile pipeTile = tile.GetComponent<PipePuzzleTile>();
-            if (pipeTile.watered)
-            {
-                waterSources.Add(pipeTile);
-            }
+            Debug.LogError("The pipe puzzle requires 25 tiles in grid order.", this);
+            enabled = false;
+            return;
         }
 
+        bool hasDestination = false;
         for (int i = 0; i < Tiles.Count; i++)
         {
-            for (int x = 0; x < Tiles.Count; x++)
+            PipePuzzleTile tile = Tiles[i] != null ? Tiles[i].GetComponent<PipePuzzleTile>() : null;
+            if (tile == null || tiles.Contains(tile))
             {
-                Tiles[i].GetComponent<PipePuzzleTile>().Tiles.Add(Tiles[x]);
-
-            }
-            
-            int TileInt = Random.Range(0, 3);
-            switch (TileInt)
-            {
-                case 0:
-                    if (!Tiles[i].GetComponent<PipePuzzleTile>().EndTile)
-                    {
-                        if (!Tiles[i].GetComponent<PipePuzzleTile>().solutionTile)
-                        {
-
-                            Tiles[i].GetComponent<PipePuzzleTile>().StraightTile = true;
-                            Tiles[i].GetComponent<Image>().sprite = StraightSprite;
-                            Tiles[i].transform.GetChild(0).gameObject.GetComponent<Image>().sprite = StraightFillSprite;
-                        }
-                        int RotatInt = Random.Range(0, 4);
-                        Tiles[i].GetComponent<PipePuzzleTile>().SetTile(RotatInt, false);
-                    }
-                    else
-                    {
-                        Tiles[i].GetComponent<PipePuzzleTile>().CheckEndTile();
-                    }
-                    break;
-                case 1:
-                    if (!Tiles[i].GetComponent<PipePuzzleTile>().EndTile)
-                    {
-                        if (!Tiles[i].GetComponent<PipePuzzleTile>().solutionTile)
-                        {
-
-                            Tiles[i].GetComponent<PipePuzzleTile>().TTile = true;
-                            Tiles[i].GetComponent<Image>().sprite = TTileSprite;
-                            Tiles[i].transform.GetChild(0).gameObject.GetComponent<Image>().sprite = TTileFillSprite;
-                        }
-                        int Rotat1Int = Random.Range(0, 4);
-                        Tiles[i].GetComponent<PipePuzzleTile>().SetTile(Rotat1Int, false);
-                    }
-                    else
-                    {
-                        Tiles[i].GetComponent<PipePuzzleTile>().CheckEndTile();
-                    }
-                     break;
-                case 2:
-                    if (!Tiles[i].GetComponent<PipePuzzleTile>().EndTile)
-                    {
-                        if (!Tiles[i].GetComponent<PipePuzzleTile>().solutionTile)
-                        {
-
-                            Tiles[i].GetComponent<PipePuzzleTile>().ArmTile = true;
-                            Tiles[i].GetComponent<Image>().sprite = ArmTileSprite;
-                            Tiles[i].transform.GetChild(0).gameObject.GetComponent<Image>().sprite = ArmTileFillSprite;
-                        }
-                        int Rotat2Int = Random.Range(0, 4);
-                        Tiles[i].GetComponent<PipePuzzleTile>().SetTile(Rotat2Int, false);
-                    }
-                    else
-                    {
-                        Tiles[i].GetComponent<PipePuzzleTile>().CheckEndTile();
-                    }
-                    break;
+                Debug.LogError("The pipe puzzle requires a different PipePuzzleTile for each grid position.", this);
+                enabled = false;
+                return;
             }
 
+            tiles.Add(tile);
+            if (tile.watered)
+            {
+                waterSources.Add(i);
+            }
+            hasDestination |= tile.EndTile && tile.EndSolutionTile;
 
+            if (!tile.EndTile)
+            {
+                if (!tile.solutionTile)
+                {
+                    int shape = Random.Range(0, 3);
+                    tile.StraightTile = shape == 0;
+                    tile.TTile = shape == 1;
+                    tile.ArmTile = shape == 2;
+                }
+                else if ((tile.StraightTile ? 1 : 0) + (tile.TTile ? 1 : 0) + (tile.ArmTile ? 1 : 0) != 1)
+                {
+                    Debug.LogError("Each solution pipe must have exactly one pipe shape.", tile);
+                    enabled = false;
+                    return;
+                }
+                tile.manualRotationInt = Random.Range(0, 4);
+            }
+
+            Sprite pipeSprite = tile.EndTile || tile.StraightTile
+                ? StraightSprite : tile.TTile ? redTeeSprite : ArmTileSprite;
+            Sprite waterSprite = tile.EndTile || tile.StraightTile
+                ? StraightFillSprite : tile.TTile ? blueTeeSprite : ArmTileFillSprite;
+            if (!tile.Initialize(this, pipeSprite, waterSprite, i))
+            {
+                enabled = false;
+                return;
+            }
         }
+
+        if (waterSources.Count == 0 || !hasDestination)
+        {
+            Debug.LogError("The pipe puzzle needs a watered source and an end solution tile.", this);
+            enabled = false;
+            return;
+        }
+
+        reachable = new bool[tiles.Count];
         RecalculateWater();
     }
 
     public void RecalculateWater()
     {
-        foreach (GameObject tile in Tiles)
+        if (reachable == null || PuzzleSolved)
         {
-            tile.GetComponent<PipePuzzleTile>().ConnectingTiles.Clear();
+            return;
         }
 
-        foreach (GameObject tile in Tiles)
+        System.Array.Clear(reachable, 0, reachable.Length);
+        pendingTiles.Clear();
+        foreach (int source in waterSources)
         {
-            PipePuzzleTile pipeTile = tile.GetComponent<PipePuzzleTile>();
-            if (pipeTile.EndTile)
-            {
-                pipeTile.CheckEndTile();
-            }
-            else
-            {
-                pipeTile.SetTile(pipeTile.manualRotationInt, true);
-            }
-        }
-
-        foreach (GameObject tile in Tiles)
-        {
-            tile.GetComponent<PipePuzzleTile>().watered = false;
-        }
-
-        Queue<PipePuzzleTile> pendingTiles = new Queue<PipePuzzleTile>();
-        foreach (PipePuzzleTile source in waterSources)
-        {
-            source.watered = true;
+            reachable[source] = true;
             pendingTiles.Enqueue(source);
         }
 
         while (pendingTiles.Count > 0)
         {
-            PipePuzzleTile currentTile = pendingTiles.Dequeue();
-            foreach (GameObject connectedObject in currentTile.ConnectingTiles)
+            int current = pendingTiles.Dequeue();
+            int row = current / GridWidth;
+            int column = current % GridWidth;
+            int connections = tiles[current].Connections;
+            for (int direction = 0; direction < 4; direction++)
             {
-                PipePuzzleTile connectedTile = connectedObject.GetComponent<PipePuzzleTile>();
-                if (!connectedTile.watered && connectedTile.ConnectingTiles.Contains(currentTile.gameObject))
+                int nextRow = row + RowOffsets[direction];
+                int nextColumn = column + ColumnOffsets[direction];
+                if ((connections & (1 << direction)) == 0 ||
+                    nextRow < 0 || nextRow >= GridWidth || nextColumn < 0 || nextColumn >= GridWidth)
                 {
-                    connectedTile.watered = true;
-                    pendingTiles.Enqueue(connectedTile);
+                    continue;
+                }
+
+                int next = nextRow * GridWidth + nextColumn;
+                if (!reachable[next] && (tiles[next].Connections & (1 << ((direction + 2) % 4))) != 0)
+                {
+                    reachable[next] = true;
+                    pendingTiles.Enqueue(next);
                 }
             }
         }
+
+        connectedPipes.Clear();
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            tiles[i].SetWatered(reachable[i]);
+            if (reachable[i] && !tiles[i].EndTile)
+            {
+                connectedPipes.Add(tiles[i]);
+            }
+            if (reachable[i] && tiles[i].EndTile && tiles[i].EndSolutionTile)
+            {
+                PuzzleSolved = true;
+            }
+        }
+
+        if (connectedPipes.Count == 0)
+        {
+            rotationTime = 0f;
+        }
+
+        if (PuzzleSolved)
+        {
+            Debug.Log("Puzzle Solved");
+        }
     }
 
-    void Update()
+    private void Update()
     {
+        if (PuzzleSolved || reachable == null || connectedPipes.Count == 0)
+        {
+            return;
+        }
 
+        rotationTime += Time.unscaledDeltaTime;
+        if (rotationTime >= RotationDelay)
+        {
+            rotationTime = 0f;
+            connectedPipes[Random.Range(0, connectedPipes.Count)].RotateWithoutRecalculation();
+            RecalculateWater();
+        }
     }
 }

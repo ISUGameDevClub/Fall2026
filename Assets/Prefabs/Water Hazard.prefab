@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7682056680853680469}
   - component: {fileID: 2501349204748521848}
   - component: {fileID: 4929303177000659836}
+  - component: {fileID: 1455812241302893018}
   m_Layer: 4
   m_Name: Water Hazard
   m_TagString: WaterHazard
@@ -162,7 +163,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2928661526309981770}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 079d47d0f354ea6438bbab48f5a8ee3f, type: 2}
   m_CullingMode: 0
@@ -176,3 +177,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!111 &1455812241302893018
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2928661526309981770}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 7400000, guid: 2e9c1cebcaec5c54aa806b32c7cf9606, type: 2}
+  m_Animations:
+  - {fileID: 7400000, guid: 2e9c1cebcaec5c54aa806b32c7cf9606, type: 2}
+  m_WrapMode: 0
+  m_PlayAutomatically: 1
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0

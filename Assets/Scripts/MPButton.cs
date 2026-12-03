@@ -1,27 +1,47 @@
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MPButton : MonoBehaviour
 {
-    [SerializeField] public PPPlatform platform;
+    [SerializeField] private MovingPlatform platform;
+    private readonly HashSet<Collider2D> occupants = new HashSet<Collider2D>();
 
-    void OnTriggerEnter2D(Collider2D collision)
+    private void Start()
     {
-        if (collision.gameObject.tag == "Player")
+        Collider2D buttonCollider = GetComponent<Collider2D>();
+        if (platform == null || buttonCollider == null || !buttonCollider.isTrigger)
+        {
+            Debug.LogError("The moving platform button needs a platform and a trigger collider.", this);
+            enabled = false;
+            return;
+        }
+
+        platform.ConfigureForButton();
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if ((PushPullBox.IsBox(other) || (!(other is CircleCollider2D) &&
+            (other.CompareTag("Pigeon") || other.CompareTag("Rat")))) && occupants.Add(other))
         {
             platform.PowerPlatform(true);
-            //This should be when you stand on the button. It sets the 
-            //moving platform to be active, which would be that it is moving. 
         }
     }
 
-    private void OnTriggerExit2D(Collider2D collision)
+    private void OnTriggerExit2D(Collider2D other)
     {
-        if (collision.gameObject.tag == "Player") 
+        if (occupants.Remove(other) && occupants.Count == 0)
         {
             platform.PowerPlatform(false);
-            //This should be when you get off the button. It sets the 
-            //moving platform to not be active, which would it being stopped. 
+        }
+    }
+
+    private void OnDisable()
+    {
+        occupants.Clear();
+        if (platform != null)
+        {
+            platform.PowerPlatform(false);
         }
     }
 }

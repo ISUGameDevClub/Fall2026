@@ -4,6 +4,7 @@ using UnityEngine;
 public class MovingPlatform : MonoBehaviour
 {
     [SerializeField] private Vector2 travelOffset = new Vector2(3f, 0f);
+    [SerializeField, Min(0f)] private float verticalTravelDistance = 3f;
     [SerializeField] private float speed = 2f;
     [SerializeField] private float waitTime;
 
@@ -11,6 +12,8 @@ public class MovingPlatform : MonoBehaviour
     private Vector2 startPosition;
     private Vector2 targetPosition;
     private float waitTimer;
+    private bool buttonControlled;
+    private bool powered = true;
 
     private void Awake()
     {
@@ -19,11 +22,16 @@ public class MovingPlatform : MonoBehaviour
         body.gravityScale = 0f;
 
         startPosition = body.position;
-        targetPosition = startPosition + travelOffset;
+        targetPosition = startPosition + CurrentTravelOffset;
     }
 
     private void FixedUpdate()
     {
+        if (!powered)
+        {
+            return;
+        }
+
         if (waitTimer > 0f)
         {
             waitTimer -= Time.fixedDeltaTime;
@@ -39,9 +47,28 @@ public class MovingPlatform : MonoBehaviour
         if (nextPosition == targetPosition)
         {
             targetPosition = targetPosition == startPosition
-                ? startPosition + travelOffset
+                ? startPosition + CurrentTravelOffset
                 : startPosition;
             waitTimer = waitTime;
         }
+    }
+
+    private Vector2 CurrentTravelOffset => buttonControlled
+        ? Vector2.up * verticalTravelDistance
+        : travelOffset;
+
+    public void ConfigureForButton()
+    {
+        buttonControlled = true;
+        powered = false;
+        if (body != null)
+        {
+            targetPosition = startPosition + CurrentTravelOffset;
+        }
+    }
+
+    public void PowerPlatform(bool isPowered)
+    {
+        powered = isPowered;
     }
 }

@@ -126,6 +126,7 @@ MonoBehaviour:
   range: 5
   RangeCircle: {fileID: 0}
   inputDisabled: 0
+  airAcceleration: 25
 --- !u!114 &4463789522434062145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -140,6 +141,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwingController
   maxHookDistance: 11.03
   hookTag: Hook
+  pumpForce: 20
+  maxSwingSpeed: 18
+  releaseBoost: 1.15
+  attachPull: 3
+  reelSpeed: 3
+  minRopeLength: 4
 --- !u!114 &1207822487349384494
 MonoBehaviour:
   m_ObjectHideFlags: 0
