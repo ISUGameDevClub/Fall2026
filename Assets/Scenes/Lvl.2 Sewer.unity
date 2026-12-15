@@ -1509,7 +1509,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2569270630947872010, guid: af274a5bb3528774b8fcb7f78bd99984, type: 3}
       propertyPath: destinationScene
-      value: 'Assets/Scenes/Lvl.3 Fire '
+      value: Lvl. 3 Fire Escape
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

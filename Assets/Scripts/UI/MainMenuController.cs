@@ -15,7 +15,7 @@ public class MainMenuController : MonoBehaviour
 
     public void goToStart()
     {
-        SceneManager.LoadScene("Lvl.1 Alley Katelyn");
+        SceneManager.LoadScene("Lv1 Alley Katelyn");
     }
 
     public void goToSettings()

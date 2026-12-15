@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Credits.unity
     guid: 417c601b1f3cfc1499aa8ad0abfe972a
+  - enabled: 0
+    path: Assets/Scenes/JD/Lv1 Alley Katelyn.unity
+    guid: de0eb49b197a2e441a782eab9c123158
+  - enabled: 0
+    path: Assets/Scenes/Lvl.1 Alley.unity
+    guid: ed6eedf62db8b0847b0ffbd9a216594c
+  - enabled: 1
+    path: Assets/Scenes/Lvl. 3 Fire Escape.unity
+    guid: 055c6715ab5f59645b0682da07ee5f56
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
