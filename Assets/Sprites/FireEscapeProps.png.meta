@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: 439d3bbe696f5f74890ea24ee5b33feb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5163901203498555422
+    second: FireEscapeProps_0
+  - first:
+      213: -3668791170970218311
+    second: FireEscapeProps_1
+  - first:
+      213: 3308522253501339102
+    second: FireEscapeProps_2
+  - first:
+      213: -1662238588549863782
+    second: FireEscapeProps_3
+  - first:
+      213: -7288180819815686372
+    second: FireEscapeProps_4
+  - first:
+      213: -6196271790836450144
+    second: FireEscapeProps_5
+  - first:
+      213: -8696838032925913312
+    second: FireEscapeProps_6
+  - first:
+      213: 4519660775636291838
+    second: FireEscapeProps_7
+  - first:
+      213: -4186590758153625824
+    second: FireEscapeProps_8
+  - first:
+      213: -2881039507930782728
+    second: FireEscapeProps_9
+  - first:
+      213: -4161092936550657759
+    second: FireEscapeProps_10
+  - first:
+      213: 4131192425650663156
+    second: FireEscapeProps_11
+  - first:
+      213: 906477793796033830
+    second: FireEscapeProps_12
+  - first:
+      213: -2203347177478112681
+    second: FireEscapeProps_13
+  - first:
+      213: -8302180287442464713
+    second: FireEscapeProps_14
+  - first:
+      213: -4626774906268111658
+    second: FireEscapeProps_15
+  - first:
+      213: -1366116908861594482
+    second: FireEscapeProps_16
+  - first:
+      213: 9069043796240519271
+    second: FireEscapeProps_17
+  - first:
+      213: 6311536249156521736
+    second: FireEscapeProps_18
+  - first:
+      213: 4625423536058362626
+    second: FireEscapeProps_19
+  - first:
+      213: 295933279864994074
+    second: FireEscapeProps_20
+  - first:
+      213: 6475424888158240801
+    second: FireEscapeProps_21
+  - first:
+      213: -1227669358671088307
+    second: FireEscapeProps_22
+  - first:
+      213: -398122507739774008
+    second: FireEscapeProps_23
+  - first:
+      213: -7864928775256311231
+    second: FireEscapeProps_24
+  - first:
+      213: -6807842423048078370
+    second: FireEscapeProps_25
+  - first:
+      213: 3037796197020423415
+    second: FireEscapeProps_26
+  - first:
+      213: -4482810981677737228
+    second: FireEscapeProps_27
+  - first:
+      213: -2858352020617747663
+    second: FireEscapeProps_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FireEscapeProps_0
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 191
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e185eb9f8ccd9a740800000000000000
+      internalID: 5163901203498555422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_1
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 191
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b01b3b3ed5d51dc0800000000000000
+      internalID: -3668791170970218311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_2
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 191
+        width: 27
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed51c63d57b3aed20800000000000000
+      internalID: 3308522253501339102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_3
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 191
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a96e9858fca8ee8e0800000000000000
+      internalID: -1662238588549863782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 191
+        width: 21
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1f1218a82e2bda90800000000000000
+      internalID: -7288180819815686372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_5
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 191
+        width: 36
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ac7b6fa2ab620aa0800000000000000
+      internalID: -6196271790836450144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_6
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 191
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f085a03ef9e4780800000000000000
+      internalID: -8696838032925913312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 127
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0511d778f09be30800000000000000
+      internalID: 4519660775636291838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_8
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 127
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02fd15013ed36e5c0800000000000000
+      internalID: -4186590758153625824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_9
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 127
+        width: 27
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f36be9f4dd7408d0800000000000000
+      internalID: -2881039507930782728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_10
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 127
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 121d2874504d046c0800000000000000
+      internalID: -4161092936550657759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_11
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 127
+        width: 21
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fe21b58f91f45930800000000000000
+      internalID: 4131192425650663156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_12
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 127
+        width: 36
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62d0eff20c4749c00800000000000000
+      internalID: 906477793796033830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_13
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 127
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75abe897a632c61e0800000000000000
+      internalID: -2203347177478112681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_14
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 63
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 730ddb1f30bb8cc80800000000000000
+      internalID: -8302180287442464713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_15
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 63
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dca2388cb46acfb0800000000000000
+      internalID: -4626774906268111658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_16
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 63
+        width: 27
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8466adc8e39a0de0800000000000000
+      internalID: -1366116908861594482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_17
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 63
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76050676847bbdd70800000000000000
+      internalID: 9069043796240519271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_18
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 63
+        width: 37
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80fc9f557c4179750800000000000000
+      internalID: 6311536249156521736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 63
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20b6d72133ec03040800000000000000
+      internalID: 4625423536058362626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_20
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 63
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a19b19700cd5b1400800000000000000
+      internalID: 295933279864994074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_21
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 0
+        width: 37
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1204564a0a45dd950800000000000000
+      internalID: 6475424888158240801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_22
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 31
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4537c6093176fee0800000000000000
+      internalID: -1227669358671088307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_23
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 0
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c3451540b5997af0800000000000000
+      internalID: -398122507739774008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_24
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 21
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14a7917f2f82ad290800000000000000
+      internalID: -7864928775256311231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_25
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 0
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edb726fb26fa581a0800000000000000
+      internalID: -6807842423048078370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_26
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f45f67db8b682a20800000000000000
+      internalID: 3037796197020423415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_27
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 0
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fad0e1c92bd9c1c0800000000000000
+      internalID: -4482810981677737228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireEscapeProps_28
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 0
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1332f004bf71558d0800000000000000
+      internalID: -2858352020617747663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FireEscapeProps_0: 5163901203498555422
+      FireEscapeProps_1: -3668791170970218311
+      FireEscapeProps_10: -4161092936550657759
+      FireEscapeProps_11: 4131192425650663156
+      FireEscapeProps_12: 906477793796033830
+      FireEscapeProps_13: -2203347177478112681
+      FireEscapeProps_14: -8302180287442464713
+      FireEscapeProps_15: -4626774906268111658
+      FireEscapeProps_16: -1366116908861594482
+      FireEscapeProps_17: 9069043796240519271
+      FireEscapeProps_18: 6311536249156521736
+      FireEscapeProps_19: 4625423536058362626
+      FireEscapeProps_2: 3308522253501339102
+      FireEscapeProps_20: 295933279864994074
+      FireEscapeProps_21: 6475424888158240801
+      FireEscapeProps_22: -1227669358671088307
+      FireEscapeProps_23: -398122507739774008
+      FireEscapeProps_24: -7864928775256311231
+      FireEscapeProps_25: -6807842423048078370
+      FireEscapeProps_26: 3037796197020423415
+      FireEscapeProps_27: -4482810981677737228
+      FireEscapeProps_28: -2858352020617747663
+      FireEscapeProps_3: -1662238588549863782
+      FireEscapeProps_4: -7288180819815686372
+      FireEscapeProps_5: -6196271790836450144
+      FireEscapeProps_6: -8696838032925913312
+      FireEscapeProps_7: 4519660775636291838
+      FireEscapeProps_8: -4186590758153625824
+      FireEscapeProps_9: -2881039507930782728
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
