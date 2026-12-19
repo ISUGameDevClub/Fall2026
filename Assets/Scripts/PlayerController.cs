@@ -31,6 +31,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;
     private bool jumpRequested;
     public bool ableToMove;
+    [SerializeField] private float ladderSpeed;
     //
     [SerializeField] private GameObject Reticle;
     private bool aiming;
@@ -542,6 +543,29 @@ public class PlayerController : MonoBehaviour
     public bool getGrounded()
     {
         return grounded;
+    }
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.tag == "Ladder")
+        {
+            body.gravityScale = 0f;
+            //body.linearVelocity = new Vector2(body.linearVelocityX, ladderSpeed);
+        }
+    }
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (collision.tag == "Ladder")
+        {
+            body.linearVelocity = new Vector2(body.linearVelocityX, ladderSpeed);
+        }
+    }
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.tag == "Ladder")
+        {
+            body.gravityScale = 1f;
+            //body.linearVelocity = new Vector2(body.linearVelocityX, ladderSpeed);
+        }
     }
 
 }

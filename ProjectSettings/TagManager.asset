@@ -18,6 +18,7 @@ TagManager:
   - BreadCrumb
   - Pigeon
   - Box
+  - Ladder
   layers:
   - Default
   - TransparentFX

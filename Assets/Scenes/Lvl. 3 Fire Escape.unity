@@ -1879,6 +1879,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8460076417838868111, guid: 4756a0e506311544fab2d83698e5aadc, type: 3}
+      propertyPath: ladderSpeed
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8460076417838868111, guid: 4756a0e506311544fab2d83698e5aadc, type: 3}
       propertyPath: spawnWithPigeon
       value: 1
       objectReference: {fileID: 0}
