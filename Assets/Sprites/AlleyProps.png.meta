@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 64
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -188,10 +188,10 @@ TextureImporter:
       name: AlleyProps_0
       rect:
         serializedVersion: 2
-        x: 21
+        x: 0
         y: 192
-        width: 23
-        height: 30
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -210,10 +210,10 @@ TextureImporter:
       name: AlleyProps_1
       rect:
         serializedVersion: 2
-        x: 67
+        x: 64
         y: 192
-        width: 59
-        height: 27
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -232,10 +232,10 @@ TextureImporter:
       name: AlleyProps_2
       rect:
         serializedVersion: 2
-        x: 23
+        x: 0
         y: 128
-        width: 19
-        height: 16
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -254,10 +254,10 @@ TextureImporter:
       name: AlleyProps_3
       rect:
         serializedVersion: 2
-        x: 67
+        x: 64
         y: 128
-        width: 56
-        height: 9
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -276,10 +276,10 @@ TextureImporter:
       name: AlleyProps_4
       rect:
         serializedVersion: 2
-        x: 131
+        x: 128
         y: 128
-        width: 60
-        height: 36
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -298,10 +298,10 @@ TextureImporter:
       name: AlleyProps_5
       rect:
         serializedVersion: 2
-        x: 195
+        x: 192
         y: 128
-        width: 59
-        height: 18
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -320,10 +320,10 @@ TextureImporter:
       name: AlleyProps_6
       rect:
         serializedVersion: 2
-        x: 18
+        x: 0
         y: 64
-        width: 27
-        height: 53
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -342,10 +342,10 @@ TextureImporter:
       name: AlleyProps_7
       rect:
         serializedVersion: 2
-        x: 78
+        x: 64
         y: 64
-        width: 38
-        height: 16
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -364,10 +364,10 @@ TextureImporter:
       name: AlleyProps_8
       rect:
         serializedVersion: 2
-        x: 153
+        x: 128
         y: 64
-        width: 78
-        height: 30
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -386,10 +386,10 @@ TextureImporter:
       name: AlleyProps_9
       rect:
         serializedVersion: 2
-        x: 3
-        y: 0
-        width: 112
-        height: 44
+        x: 192
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -408,10 +408,10 @@ TextureImporter:
       name: AlleyProps_10
       rect:
         serializedVersion: 2
-        x: 128
+        x: 0
         y: 0
-        width: 75
-        height: 30
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -430,10 +430,10 @@ TextureImporter:
       name: AlleyProps_11
       rect:
         serializedVersion: 2
-        x: 216
+        x: 64
         y: 0
-        width: 38
-        height: 16
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -444,6 +444,50 @@ TextureImporter:
       bones: []
       spriteID: e8354a743fe546f70800000000000000
       internalID: 9179566339459928974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AlleyProps_12
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47355c2633ca3b543bfd8808c816b8c7
+      internalID: -575118476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AlleyProps_13
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de2a11fbe6b7594285e41ca8f3cf585
+      internalID: -522325708
       vertices: []
       indices: 
       edges: []
@@ -462,12 +506,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       AlleyProps_0: 8437082115277884617
       AlleyProps_1: 647420333091808841
       AlleyProps_10: 8968723609228283634
       AlleyProps_11: 9179566339459928974
+      AlleyProps_12: -575118476
+      AlleyProps_13: -522325708
       AlleyProps_2: -3618255500936913969
       AlleyProps_3: 7724212161602828014
       AlleyProps_4: -8906771058715746881
