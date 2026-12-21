@@ -1,11 +1,13 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using FMODUnity;
 
 public class SwingController : MonoBehaviour
 {
     [SerializeField] private float maxHookDistance = 20f;
     [SerializeField] private string hookTag = "Hook";
+    [SerializeField] private EventReference hookSound;
 
     private DistanceJoint2D swingJoint;
 
@@ -26,6 +28,7 @@ public class SwingController : MonoBehaviour
             if (context.performed)
             {
                 AttachToNearestHook();
+                RuntimeManager.PlayOneShot(hookSound, transform.position);
             }
             else if (context.canceled)
             {

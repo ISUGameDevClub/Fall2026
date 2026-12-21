@@ -14,6 +14,12 @@ TagManager:
   - onTrigger
   - offTrigger
   - Rat  - WaterHazard
+  - RisingWave
+  - Rat
+  - WaterHazard
+  - AlleySurface
+  - SewerSurface
+  - FireESCSurface
   layers:
   - Default
   - TransparentFX
