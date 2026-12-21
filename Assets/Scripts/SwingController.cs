@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using FMODUnity;
 
 public class SwingController : MonoBehaviour
 {
@@ -19,7 +18,6 @@ public class SwingController : MonoBehaviour
     [Tooltip("Rope shortening speed while holding up/down (0 disables).")]
     [SerializeField] private float reelSpeed = 3f;
     [SerializeField] private float minRopeLength = 2f;
-    [SerializeField] private EventReference hookSound;
 
     private DistanceJoint2D swingJoint;
     private Rigidbody2D body;
@@ -145,20 +143,33 @@ public class SwingController : MonoBehaviour
 
             if (pigeonRequired)
             {
-                AttachToNearestHook();
+                if (pigeon == null)
+                {
+                    return;
+                }
+                if (animator == null || !animator.isActiveAndEnabled ||
+                    animator.runtimeAnimatorController == null || !animator.HasState(0, PigeonThrowAnimation))
+                {
+                    Debug.LogWarning("The player needs an enabled Animator with a PidgeonThrow state.", this);
+                    return;
+                }
+                if (pigeon.PrepareForHook(hook.transform))
+                {
+                    pendingHook = hook.transform;
+                    swingRequested = true;
+                    animator.Play(PigeonThrowAnimation, 0, 0f);
+                }
             }
-            else if (context.canceled)
+            else
             {
-                ReleaseSwing();
+                AttachToHook(hook);
             }
         }
     }
 
-    private void AttachToNearestHook()
+    public void FinishPigeonThrow()
     {
-        GameObject nearestHook = FindNearestHook();
-
-        if (nearestHook == null)
+        if (!swingRequested || pendingHook == null || !isActiveAndEnabled)
         {
             return;
         }

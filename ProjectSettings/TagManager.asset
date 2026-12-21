@@ -19,12 +19,6 @@ TagManager:
   - Pigeon
   - Box
   - Ladder
-  - RisingWave
-  - Rat
-  - WaterHazard
-  - AlleySurface
-  - SewerSurface
-  - FireESCSurface
   layers:
   - Default
   - TransparentFX
