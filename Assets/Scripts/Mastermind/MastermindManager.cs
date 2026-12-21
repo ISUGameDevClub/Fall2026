@@ -8,8 +8,8 @@ public class MastermindManager : MonoBehaviour
     private int currentRow = 0;
     private int[] secretCode;
     private int attemptsUsed;
-    private bool gameOver = false;
-    private bool gameWon = false;
+    public bool gameOver = false;
+    public bool gameWon = false;
     [SerializeField] private Color[] possibleColors;
     private Button_Mastermind[] buttons;
 
