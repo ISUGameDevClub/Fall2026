@@ -680,8 +680,8 @@ MonoBehaviour:
   m_Name: FMODStudioSettings
   m_EditorClassIdentifier: FMODUnity::FMODUnity.Settings
   switchSettingsMigration: 1
-  HasSourceProject: 1
-  HasPlatforms: 1
+  HasSourceProject: 0
+  HasPlatforms: 0
   sourceProjectPath: ../../all da music on mah laptop/Fall2026-GDC/Fall2026-GDC.fspro
   sourceBankPath: ../../all da music on mah laptop/Fall2026-GDC/Build
   sourceBankPathUnformatted: 
@@ -696,7 +696,7 @@ MonoBehaviour:
   TargetBankFolder: 
   EventLinkage: 0
   SerializeGUIDsOnly: 0
-  LoggingLevel: 2
+  LoggingLevel: 0
   SpeakerModeSettings: []
   SampleRateSettings: []
   LiveUpdateSettings: []
@@ -707,6 +707,7 @@ MonoBehaviour:
   Plugins: []
   MasterBanks: []
   Banks: []
+  - UI
   BanksToLoad: []
   LiveUpdatePort: 9264
   EnableMemoryTracking: 0
