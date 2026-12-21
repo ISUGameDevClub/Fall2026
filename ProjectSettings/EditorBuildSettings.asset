@@ -18,7 +18,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Credits.unity
     guid: 417c601b1f3cfc1499aa8ad0abfe972a
   - enabled: 0
-    path: Assets/Scenes/JD/Lv1 Alley Katelyn.unity
+    path: Assets/Scenes/JD/Lvl.1 Alley.unity
     guid: de0eb49b197a2e441a782eab9c123158
   - enabled: 0
     path: Assets/Scenes/Lvl.1 Alley.unity
